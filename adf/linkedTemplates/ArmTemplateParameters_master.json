@@ -1,0 +1,21 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": "adf-ct-pretrial-sai"
+        },
+        "ls_ct_open_data_properties_typeProperties_url": {
+            "value": "https://data.ct.gov/resource/"
+        },
+        "ls_adls_ctpretriallake_properties_typeProperties_url": {
+            "value": "https://ctpretriallake.dfs.core.windows.net/"
+        },
+        "containerUri": {
+            "value": ""
+        },
+        "containerSasToken": {
+            "value": ""
+        }
+    }
+}

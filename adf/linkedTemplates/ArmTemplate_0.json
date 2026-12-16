@@ -1,0 +1,248 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Data Factory name",
+            "defaultValue": "adf-ct-pretrial-sai"
+        },
+        "ls_ct_open_data_properties_typeProperties_url": {
+            "type": "string",
+            "defaultValue": "https://data.ct.gov/resource/"
+        },
+        "ls_adls_ctpretriallake_properties_typeProperties_url": {
+            "type": "string",
+            "defaultValue": "https://ctpretriallake.dfs.core.windows.net/"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "[concat(parameters('factoryName'), '/ls_ct_open_data')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "RestService",
+                "typeProperties": {
+                    "url": "[parameters('ls_ct_open_data_properties_typeProperties_url')]",
+                    "enableServerCertificateValidation": true,
+                    "authenticationType": "Anonymous"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/ls_adls_ctpretriallake')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureBlobFS",
+                "typeProperties": {
+                    "url": "[parameters('ls_adls_ctpretriallake_properties_typeProperties_url')]"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/ds_ct_pretrial_api')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "ls_ct_open_data",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "RestResource",
+                "typeProperties": {
+                    "relativeUrl": "b674-jy6w.json?$where=download_date>='2025-01-01'&$order=:id&$limit=50000&$offset={offset}"
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/ls_ct_open_data')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/ds_bronze_ct_pretrial')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "ls_adls_ctpretriallake",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "Parquet",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "fileName": "ct_pretrial_2025_onward.parquet",
+                        "folderPath": "ds_bronze_ct_pretrial",
+                        "fileSystem": "bronze"
+                    },
+                    "compressionCodec": "snappy"
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/ls_adls_ctpretriallake')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/pl_ingest_ct_pretrial')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "copy_api_to_bronze",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "RestSource",
+                                "httpRequestTimeout": "00:01:40",
+                                "requestInterval": "00.00:00:00.010",
+                                "requestMethod": "GET",
+                                "paginationRules": {
+                                    "AbsoluteUrl.{offset}": "RANGE:0:2600000:50000"
+                                }
+                            },
+                            "sink": {
+                                "type": "ParquetSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobFSWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "ParquetWriteSettings"
+                                }
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "mappings": [
+                                    {
+                                        "source": {
+                                            "path": "$['download_date']"
+                                        },
+                                        "sink": {
+                                            "name": "download_date"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['identifier']"
+                                        },
+                                        "sink": {
+                                            "name": "identifier"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['latest_admission_date']"
+                                        },
+                                        "sink": {
+                                            "name": "latest_admission_date"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['race']"
+                                        },
+                                        "sink": {
+                                            "name": "race"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['gender']"
+                                        },
+                                        "sink": {
+                                            "name": "gender"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['age']"
+                                        },
+                                        "sink": {
+                                            "name": "age"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['bond_amount']"
+                                        },
+                                        "sink": {
+                                            "name": "bond_amount"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['offense']"
+                                        },
+                                        "sink": {
+                                            "name": "offense"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['facility']"
+                                        },
+                                        "sink": {
+                                            "name": "facility"
+                                        }
+                                    },
+                                    {
+                                        "source": {
+                                            "path": "$['detainer']"
+                                        },
+                                        "sink": {
+                                            "name": "detainer"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "ds_ct_pretrial_api",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "ds_bronze_ct_pretrial",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/ds_ct_pretrial_api')]",
+                "[concat(variables('factoryId'), '/datasets/ds_bronze_ct_pretrial')]"
+            ]
+        }
+    ]
+}
