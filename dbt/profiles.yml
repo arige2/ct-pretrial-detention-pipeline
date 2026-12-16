@@ -1,0 +1,7 @@
+ct_pretrial:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/warehouse/ct_pretrial.duckdb
+      threads: 4

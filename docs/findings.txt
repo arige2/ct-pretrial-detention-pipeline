@@ -1,0 +1,76 @@
+
+== Latest day: people held and people stuck on a low bond (<= $5,000, 31-365 days, no detainer)
+┌───────────────┬─────────────┬──────────────────┬─────────────────┬──────────────────────────┬───────────┐
+│ snapshot_date │ people_held │ median_days_held │ low_bond_people │ stuck_on_low_bond_people │ pct_stuck │
+│     date      │    int64    │      double      │      int64      │          int64           │  double   │
+├───────────────┼─────────────┼──────────────────┼─────────────────┼──────────────────────────┼───────────┤
+│ 2026-12-16    │        3049 │            110.0 │             130 │                       43 │       1.4 │
+└───────────────┴─────────────┴──────────────────┴─────────────────┴──────────────────────────┴───────────┘
+
+
+== Daily population: first day, last day, average
+┌────────────┬────────────┬─────────────────┬───────────────────────┐
+│ first_day  │  last_day  │ avg_people_held │ avg_stuck_on_low_bond │
+│    date    │    date    │     double      │        double         │
+├────────────┼────────────┼─────────────────┼───────────────────────┤
+│ 2025-01-01 │ 2026-12-16 │          3532.0 │                  48.0 │
+└────────────┴────────────┴─────────────────┴───────────────────────┘
+
+
+== Low bond today by facility
+┌─────────────────┬─────────────┬─────────────────┬───────────────────┬──────────────────────┐
+│    facility     │ people_held │ low_bond_people │ stuck_on_low_bond │ low_bond_median_days │
+│     varchar     │    int64    │      int64      │       int64       │        double        │
+├─────────────────┼─────────────┼─────────────────┼───────────────────┼──────────────────────┤
+│ GARNER          │         237 │              20 │                10 │                 40.5 │
+│ HARTFORD CC     │         645 │              15 │                 9 │                 37.0 │
+│ YORK CI         │         330 │              31 │                 9 │                 16.0 │
+│ BRIDGEPORT CC   │         468 │              12 │                 7 │                 51.0 │
+│ NEW HAVEN CC    │         382 │              24 │                 5 │                 14.0 │
+│ MACDOUGALL      │         227 │               8 │                 1 │               1954.5 │
+│ MH-WHITING      │           1 │               1 │                 1 │                170.0 │
+│ CORRIGAN CI     │         242 │               8 │                 1 │               1845.0 │
+│ UCONN HOSP      │           1 │               0 │                 0 │                 NULL │
+│ CHESHIRE CI     │         172 │               1 │                 0 │               6264.0 │
+│ MEDICAL HOSP    │           1 │               0 │                 0 │                 NULL │
+│ YALE/N.H.HOSP   │           1 │               0 │                 0 │                 NULL │
+│ OSBORN CI       │          10 │               5 │                 0 │               4535.0 │
+│ FEDERAL MARSHAL │           1 │               0 │                 0 │                 NULL │
+│ ROBINSON CI     │          11 │               5 │                 0 │               1521.0 │
+│ BACKUS HOSP     │           1 │               0 │                 0 │                 NULL │
+│ MANSON YI       │         161 │               0 │                 0 │                 NULL │
+│ WALKER RC       │         154 │               0 │                 0 │                 NULL │
+│ HARTFORD HOSP   │           1 │               0 │                 0 │                 NULL │
+│ MH-CVH          │           1 │               0 │                 0 │                 NULL │
+│ LAWRENCE HOSP   │           1 │               0 │                 0 │                 NULL │
+│ ST RAPH HOSP    │           1 │               0 │                 0 │                 NULL │
+├─────────────────┴─────────────┴─────────────────┴───────────────────┴──────────────────────┤
+│ 22 rows                                                                          5 columns │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+== Finished stays: how long people waited, by latest bond
+┌──────────────────┬───────┬─────────────┬──────────┐
+│    bond_group    │ stays │ median_days │ p90_days │
+│     varchar      │ int64 │   double    │  double  │
+├──────────────────┼───────┼─────────────┼──────────┤
+│ bond <= $5,000   │  3686 │        11.0 │     98.0 │
+│ $5,001 - $50,000 │ 10667 │        22.0 │    125.0 │
+│ over $50,000     │  8274 │        60.0 │    281.0 │
+└──────────────────┴───────┴─────────────┴──────────┘
+
+
+== Longest current stuck-on-low-bond stays (top 5)
+┌────────────┬────────────────┬───────────┬───┬──────────────────────┬──────────────────────┬─────────────────┐
+│ identifier │ admission_date │ days_held │ … │    latest_offense    │ latest_offense_level │ latest_facility │
+│  varchar   │      date      │   int64   │   │       varchar        │       varchar        │     varchar     │
+├────────────┼────────────────┼───────────┼───┼──────────────────────┼──────────────────────┼─────────────────┤
+│ ZZSSSEZH   │ 2026-06-16     │       183 │ … │ ASSAULT ON POLICE …  │ Felony               │ YORK CI         │
+│ ZZSWCLHJ   │ 2026-06-29     │       170 │ … │ BURGLARY, THIRD DE…  │ Felony               │ MH-WHITING      │
+│ ZZRWJJBL   │ 2026-07-13     │       156 │ … │ BURGLARY, FIRST DE…  │ Felony               │ NEW HAVEN CC    │
+│ ZZHCRSWB   │ 2026-07-23     │       146 │ … │ POSSESSION OF NARC…  │ Other                │ BRIDGEPORT CC   │
+│ ZZSHZSWJ   │ 2026-07-24     │       145 │ … │ BREACH OF PEACE      │ Misdemeanor          │ HARTFORD CC     │
+├────────────┴────────────────┴───────────┴───┴──────────────────────┴──────────────────────┴─────────────────┤
+│ 5 rows                                                                                  7 columns (6 shown) │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+

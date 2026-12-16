@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: fct_daily_population
+    columns:
+      - name: snapshot_date
+        tests: [unique, not_null]
+  - name: fct_stays
+    columns:
+      - name: stay_key
+        tests: [unique, not_null]
+      - name: days_held
+        tests: [not_null]
+  - name: mart_low_bond_today
+    columns:
+      - name: facility
+        tests: [unique, not_null]
+  - name: mart_facility_month

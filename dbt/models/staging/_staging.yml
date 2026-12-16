@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: bronze
+    meta:
+      external_location: "data/bronze/{name}.parquet"
+    tables:
+      - name: ct_pretrial
+        description: "Daily snapshots of accused pretrial inmates (data.ct.gov b674-jy6w), landed by Azure Data Factory."
+
+models:
+  - name: stg_ct_pretrial__snapshots
+    description: "One row per person per snapshot day. Exact duplicate rows from days the state published twice are removed."
+    columns:
+      - name: person_day_key
+        tests: [unique, not_null]
+      - name: snapshot_date
+        tests: [not_null]
+      - name: identifier
+        tests: [not_null]
+      - name: days_held
+        tests:
+          - not_null
+      - name: is_stuck_on_low_bond
+        description: "Bond at or below low_bond_max_usd, held more than long_stay_days but not over max_pretrial_days, and no detainer (no other agency hold)."
+        tests: [not_null]
+      - name: offense_level
+        tests:
+          - accepted_values:
+              values: ["Felony", "Misdemeanor", "Other"]

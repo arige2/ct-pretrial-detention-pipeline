@@ -1,0 +1,23 @@
+name: ct_pretrial
+version: "1.0.0"
+profile: ct_pretrial
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+vars:
+  low_bond_max_usd: 5000
+  long_stay_days: 30
+  max_pretrial_days: 365
+
+models:
+  ct_pretrial:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false
