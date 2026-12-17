@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Check every Python file compiles
+        run: python -m py_compile src/*.py tests/*.py
+
+      - name: Unit tests (RAG golden tests skip, no Ollama here)
+        run: pytest -q
+
+      - name: Make fake bronze data
+        run: python src/make_sample_data.py
+
+      - name: dbt build on fake data (models + 21 tests)
+        run: dbt build --project-dir dbt --profiles-dir dbt
