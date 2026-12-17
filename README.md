@@ -1,6 +1,6 @@
 # Connecticut Pretrial Detention Pipeline
 
-![CI](https://github.com/arige2/ct-pretrial-detention-pipeline/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/arige2/ct-pretrial-detention-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)
 
 **Question:** Who is sitting in a Connecticut jail *before trial*, and how many people stay there for weeks only because they can't pay a small bond?
 
