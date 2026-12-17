@@ -1,0 +1,10 @@
+bond_group,offense_level,finished_stays,median_days_held,p90_days_held
+"1. $5,000 or less",Felony,745,15.0,192.0
+"1. $5,000 or less",Misdemeanor,2118,11.0,75.0
+"1. $5,000 or less",Other,823,9.0,96.0
+"2. $5,001 - $50,000",Felony,4215,21.0,148.0
+"2. $5,001 - $50,000",Misdemeanor,2918,22.0,108.0
+"2. $5,001 - $50,000",Other,3534,22.0,116.0
+"3. Over $50,000",Felony,4817,78.0,320.0
+"3. Over $50,000",Misdemeanor,857,55.0,210.0
+"3. Over $50,000",Other,2600,39.0,210.0
